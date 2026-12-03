@@ -107,8 +107,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     paddingHorizontal: 18,
     paddingVertical: 14,
-    // Text/Primary 90%
-    backgroundColor: 'rgba(21, 23, 28, 0.9)',
+    backgroundColor: colors.text.secondary,
   },
   label: {
     ...typography.b4BodySm,
@@ -118,6 +117,6 @@ const styles = StyleSheet.create({
   action: {
     ...typography.b4BodySm,
     fontFamily: 'Pretendard-SemiBold',
-    color: '#8CCBFF',
+    color: '#B9DFFF',
   },
 });
