@@ -1,11 +1,9 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef } from 'react';
-import { Animated, StyleSheet, Text, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useToastStore } from '@/src/store/toastStore';
-import { colors, radius, typography } from '@/src/constants';
+import { colors, typography } from '@/src/constants';
 
 const VISIBLE_MS = 3000;
 const FADE_IN_MS = 120;
@@ -16,6 +14,7 @@ export function Toast() {
   const seq = useToastStore((state) => state.seq);
   const visible = useToastStore((state) => state.visible);
   const message = useToastStore((state) => state.message);
+  const action = useToastStore((state) => state.action);
   const hide = useToastStore((state) => state.hide);
   const opacity = useRef(new Animated.Value(0)).current;
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -62,20 +61,31 @@ export function Toast() {
     return null;
   }
 
+  const handleActionPress = () => {
+    if (!action) {
+      return;
+    }
+    if (timeoutRef.current) {
+      clearTimeout(timeoutRef.current);
+    }
+    action.onPress();
+    hide();
+  };
+
   return (
     <Animated.View
       style={[styles.wrapper, { bottom: insets.bottom + 106, opacity }]}
-      pointerEvents="none">
-      <LinearGradient
-        colors={['#52565F', '#8A8E99']}
-        start={{ x: 0, y: 1 }}
-        end={{ x: 0, y: 0 }}
-        style={styles.toast}>
-        <View style={styles.checkIcon}>
-          <Ionicons name="checkmark" size={14} color={colors.surface.default} />
-        </View>
-        <Text style={styles.label}>{message}</Text>
-      </LinearGradient>
+      pointerEvents={action ? 'box-none' : 'none'}>
+      <View style={styles.toast}>
+        <Text style={styles.label} numberOfLines={1}>
+          {message}
+        </Text>
+        {action ? (
+          <Pressable onPress={handleActionPress} hitSlop={12}>
+            <Text style={styles.action}>{action.label}</Text>
+          </Pressable>
+        ) : null}
+      </View>
     </Animated.View>
   );
 }
@@ -83,30 +93,30 @@ export function Toast() {
 const styles = StyleSheet.create({
   wrapper: {
     position: 'absolute',
-    left: 0,
-    right: 0,
-    alignItems: 'center',
+    left: 24,
+    right: 24,
     zIndex: 9999,
     elevation: 9999,
   },
   toast: {
+    minHeight: 48,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    borderRadius: radius.button,
-    paddingHorizontal: 16,
+    justifyContent: 'space-between',
+    gap: 12,
+    borderRadius: 12,
+    paddingHorizontal: 18,
     paddingVertical: 14,
-  },
-  checkIcon: {
-    width: 24,
-    height: 24,
-    borderRadius: radius.pill,
-    backgroundColor: colors.primary.default,
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: colors.text.secondary,
   },
   label: {
     ...typography.b4BodySm,
+    flexShrink: 1,
     color: colors.surface.default,
+  },
+  action: {
+    ...typography.b4BodySm,
+    fontFamily: 'Pretendard-SemiBold',
+    color: '#B9DFFF',
   },
 });

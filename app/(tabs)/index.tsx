@@ -7,7 +7,7 @@ import {
   setTodayTask,
 } from "@/src/api/record";
 import type { WeeklyStreakResponse } from "@/src/api/record";
-import { updateTask } from "@/src/api/task";
+import { createTask, updateTask } from "@/src/api/task";
 import type { TaskResponse } from "@/src/api/task";
 import { getMySettings, updateMySettings } from "@/src/api/user";
 import type { UserSettingsResponse } from "@/src/api/user";
@@ -401,6 +401,17 @@ export default function MainScreen() {
       console.error("오늘의 한 개 생성 실패:", error);
     } finally {
       setIsSubmittingTask(false);
+    }
+  };
+
+  // [실험] 키보드 위 "메모장에 저장" — 오늘의 한 개로 정하지 않고 메모장(task 목록)에만 추가
+  const handleSaveToMemo = async (text: string): Promise<boolean> => {
+    try {
+      await createTask(text);
+      return true;
+    } catch (error) {
+      console.error("메모장 저장 실패:", error);
+      return false;
     }
   };
 
@@ -840,6 +851,7 @@ export default function MainScreen() {
                   <EmptyState
                     onSubmit={handleSubmitTask}
                     onChooseFromMemo={handleOpenMemoPreviewForSelect}
+                    onSaveToMemo={handleSaveToMemo}
                   />
                 )}
 
