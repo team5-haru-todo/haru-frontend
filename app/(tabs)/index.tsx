@@ -875,6 +875,7 @@ export default function MainScreen() {
                     todayDayIndex={todayDayIndex}
                     completedDays={completedDays}
                     completedCount={completedCount}
+                    weekDates={weeklyStreak?.days.map((day) => day.date)}
                     onExtra={handleExtra}
                   />
                 )}
